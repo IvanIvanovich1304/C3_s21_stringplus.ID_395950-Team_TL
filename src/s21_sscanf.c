@@ -259,8 +259,9 @@ int s21_sscanf(const char *str, const char *format, ...) {
   va_start(ap, format);
   int count = 0;
   const char *start_str = str;
+  int stop = 0;
 
-  while (*format) {
+  while (*format && !stop) {
     if (is_space(*format)) {
       str = skip_spaces(str);
       format++;
@@ -272,20 +273,22 @@ int s21_sscanf(const char *str, const char *format, ...) {
         if (*str == '%') {
           str++;
           format++;
-          continue;
-        } else
-          break;
+        } else {
+          stop = 1;
+        }
+      } else {
+        s21_scan_flags f = {0};
+        format = parse_format_flags(format, &f);
+        str = process_specifier(str, f, ap, &count, start_str);
+        if (str == S21_NULL) stop = 1;
       }
-      s21_scan_flags f = {0};
-      format = parse_format_flags(format, &f);
-      str = process_specifier(str, f, ap, &count, start_str);
-      if (str == S21_NULL) break;
     } else {
       if (*str == *format) {
         str++;
         format++;
-      } else
-        break;
+      } else {
+        stop = 1;
+      }
     }
   }
   va_end(ap);

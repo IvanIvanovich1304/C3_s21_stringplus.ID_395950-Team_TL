@@ -158,6 +158,18 @@ static void format_int(char *str, int *idx, s21_flags f, va_list ap) {
     while (width_padding-- > 0) str[(*idx)++] = ' ';
 }
 
+static void append_uint_hash(char *str, int *idx, char spec) {
+  if (spec == 'o')
+    str[(*idx)++] = '0';
+  else if (spec == 'x') {
+    str[(*idx)++] = '0';
+    str[(*idx)++] = 'x';
+  } else if (spec == 'X') {
+    str[(*idx)++] = '0';
+    str[(*idx)++] = 'X';
+  }
+}
+
 static void format_uint(char *str, int *idx, s21_flags f, va_list ap) {
   unsigned long long val;
   if (f.length == 'l')
@@ -167,11 +179,10 @@ static void format_uint(char *str, int *idx, s21_flags f, va_list ap) {
   else
     val = va_arg(ap, unsigned int);
 
-  int base = (f.specifier == 'o')
-                 ? 8
-                 : ((f.specifier == 'x' || f.specifier == 'X') ? 16 : 10);
+  int base = (f.specifier == 'o')                         ? 8
+             : (f.specifier == 'x' || f.specifier == 'X') ? 16
+                                                          : 10;
   int upper = (f.specifier == 'X');
-
   char buf[128];
   uint_to_str(val, buf, base, upper);
   int len = (int)s21_strlen(buf);
@@ -179,12 +190,11 @@ static void format_uint(char *str, int *idx, s21_flags f, va_list ap) {
 
   int prec_padding =
       (f.is_precision && f.precision > len) ? f.precision - len : 0;
-  int hash_len =
-      (f.hash && val != 0)
-          ? ((f.specifier == 'o')
-                 ? 1
-                 : (f.specifier == 'x' || f.specifier == 'X' ? 2 : 0))
-          : 0;
+  int hash_len = (f.hash && val != 0)
+                     ? ((f.specifier == 'o')                         ? 1
+                        : (f.specifier == 'x' || f.specifier == 'X') ? 2
+                                                                     : 0)
+                     : 0;
   if (f.specifier == 'o' && f.hash && val != 0 && prec_padding > 0)
     hash_len = 0;
 
@@ -193,17 +203,7 @@ static void format_uint(char *str, int *idx, s21_flags f, va_list ap) {
 
   if (!f.minus && (!f.zero || f.is_precision))
     while (width_padding-- > 0) str[(*idx)++] = ' ';
-  if (f.hash && val != 0) {
-    if (f.specifier == 'o')
-      str[(*idx)++] = '0';
-    else if (f.specifier == 'x') {
-      str[(*idx)++] = '0';
-      str[(*idx)++] = 'x';
-    } else if (f.specifier == 'X') {
-      str[(*idx)++] = '0';
-      str[(*idx)++] = 'X';
-    }
-  }
+  if (f.hash && val != 0) append_uint_hash(str, idx, f.specifier);
   if (!f.minus && f.zero && !f.is_precision)
     while (width_padding-- > 0) str[(*idx)++] = '0';
   while (prec_padding-- > 0) str[(*idx)++] = '0';

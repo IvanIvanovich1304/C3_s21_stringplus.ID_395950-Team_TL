@@ -27,7 +27,7 @@ s21_string.a: $(LIB_OBJECTS)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 test: s21_string.a
-	$(MAKE) -C common
+	$(MAKE) -C common test
 
 gcov_report: CFLAGS += $(GCOV_FLAGS)
 gcov_report: clean s21_string.a
